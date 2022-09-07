@@ -83,8 +83,18 @@ template <typename T> struct TestFailResult {
 class MatXPybind {
 public:
   MatXPybind() { Init(); }
+ 
+  static void getPybindInterp() {
+    try {
+      static auto gil = new pybind11::scoped_interpreter{};
+    } catch (...) {
+        // Interpreter already running
+    }
+  }
 
   void Init() {  
+    getPybindInterp();
+#if 0
     if (gil == nullptr) {
       try {
         gil = new pybind11::scoped_interpreter{};
@@ -93,6 +103,7 @@ public:
         // Interpreter already running
       }
     }
+#endif
     AddPath(std::string(MATX_ROOT) + GENERATORS_PATH); 
   }
 
@@ -447,7 +458,7 @@ public:
   }
 
 private:
-  inline static pybind11::scoped_interpreter *gil = nullptr;
+//  inline static pybind11::scoped_interpreter *gil = nullptr;
   pybind11::module_ mod;
   pybind11::object res_dict;
   pybind11::object sx_obj;
